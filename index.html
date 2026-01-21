@@ -1,0 +1,3567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Plaza Hotel - Luxury Stay Experience</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a365d;
+            --secondary: #d4af37;
+            --accent: #c19a6b;
+            --light-bg: #f8f9fa;
+            --dark-text: #333;
+            --light-text: #fff;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f5f7fa;
+            color: var(--dark-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Front Page / Landing */
+        .front-page {
+            min-height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .front-page.hidden {
+            display: none;
+        }
+
+        .hotel-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            color: var(--secondary);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hotel-subtitle {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+        }
+
+        .enter-btn {
+            background-color: var(--secondary);
+            color: var(--primary);
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .enter-btn:hover {
+            background-color: #e6c158;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .hotel-tagline {
+            margin-top: 40px;
+            font-style: italic;
+            font-size: 1.1rem;
+            max-width: 600px;
+            line-height: 1.8;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--primary);
+            color: var(--light-text);
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            color: var(--secondary);
+            font-size: 2.2rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info span {
+            font-weight: 600;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+            background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Navigation */
+        nav {
+            background-color: #2d4d7a;
+            padding: 12px 0;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background-color: var(--secondary);
+            color: var(--primary);
+        }
+
+        .logout-btn {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* Main Content */
+        .management-system {
+            display: none;
+        }
+
+        .management-system.active {
+            display: block;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            color: var(--secondary);
+            font-size: 1.5rem;
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .card-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Map Section */
+        .map-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .map-section h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #hotel-map {
+            height: 400px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            z-index: 1;
+        }
+
+        .location-info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--light-bg);
+            border-radius: 8px;
+        }
+
+        .location-info h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        /* Booking Form */
+        .booking-form {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .booking-form h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn:hover {
+            background-color: #2d4d7a;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--dark-text);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        .btn-info {
+            background-color: var(--info);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+        }
+
+        /* Room Status */
+        .room-status {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .room-status h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .room-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .room-item {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .room-item:hover {
+            transform: scale(1.05);
+        }
+
+        .room-available {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .room-occupied {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .room-maintenance {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .room-reserved {
+            background-color: rgba(23, 162, 184, 0.1);
+            color: var(--info);
+            border: 1px solid var(--info);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-header h2 {
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .data-table th {
+            background-color: var(--primary);
+            color: white;
+            text-align: left;
+            padding: 15px;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-available {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+
+        .status-occupied {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+        }
+
+        .status-maintenance {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning);
+        }
+
+        .status-checkin {
+            background-color: rgba(23, 162, 184, 0.1);
+            color: var(--info);
+        }
+
+        .status-checkout {
+            background-color: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.3s;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        /* Room Detail */
+        .room-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .room-detail-img {
+            width: 100%;
+            height: 250px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            color: white;
+            font-size: 1.2rem;
+            position: relative;
+        }
+
+        .room-detail-img::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            border-radius: 0 0 8px 8px;
+        }
+
+        .room-detail-img span {
+            padding: 15px;
+            z-index: 1;
+            font-weight: bold;
+        }
+
+        .room-detail-info h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .room-detail-info ul {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .room-detail-info ul li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        /* Images */
+        .img-container {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .staff-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--secondary);
+        }
+
+        .room-img {
+            width: 100px;
+            height: 80px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .service-img {
+            width: 100px;
+            height: 80px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .customer-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+        }
+
+        /* Edit Form */
+        .edit-form {
+            display: none;
+        }
+
+        .edit-form.active {
+            display: block;
+        }
+
+        /* Report Charts */
+        .chart-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        .chart-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* Search and Filter */
+        .search-filter {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: var(--success);
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s;
+        }
+
+        .toast.error {
+            background-color: var(--danger);
+        }
+
+        .toast.warning {
+            background-color: var(--warning);
+            color: var(--dark-text);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: var(--light-text);
+            padding: 30px 0;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-section ul li a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section ul li a:hover {
+            color: var(--secondary);
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Customer Section */
+        .customer-section {
+            margin-bottom: 30px;
+        }
+
+        .customer-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .customer-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s;
+        }
+
+        .customer-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .customer-info h4 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .customer-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .room-detail-container {
+                grid-template-columns: 1fr;
+            }
+
+            .hotel-title {
+                font-size: 3.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container, .nav-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+            }
+            
+            .hotel-title {
+                font-size: 2.5rem;
+            }
+            
+            .hotel-subtitle {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hotel-title {
+                font-size: 2rem;
+            }
+            
+            .hotel-subtitle {
+                font-size: 1rem;
+            }
+            
+            .enter-btn {
+                padding: 15px 30px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Edit Modal Tabs */
+        .edit-tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        .edit-tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .edit-tab:hover {
+            color: var(--primary);
+        }
+
+        .edit-tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .edit-form-section {
+            display: none;
+        }
+
+        .edit-form-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Front Page / Landing -->
+    <div class="front-page" id="frontPage">
+        <h1 class="hotel-title">GRAND PLAZA HOTEL</h1>
+        <p class="hotel-subtitle">Luxury Redefined • Experience Perfection</p>
+        <button class="enter-btn" id="enterSystemBtn">
+            <i class="fas fa-key"></i> Enter Management System
+        </button>
+        <p class="hotel-tagline">
+            Since 1985, Grand Plaza Hotel has been setting the standard for luxury hospitality. 
+            Nestled in the heart of Manhattan, we offer unparalleled service, exquisite dining, 
+            and accommodations that blend timeless elegance with modern comfort.
+        </p>
+    </div>
+
+    <!-- Management System (Initially Hidden) -->
+    <div class="management-system" id="managementSystem">
+        <!-- Header -->
+        <header>
+            <div class="container header-container">
+                <div class="logo">
+                    <i class="fas fa-hotel logo-icon"></i>
+                    <h1>Grand Plaza Hotel Management</h1>
+                </div>
+                <div class="user-info">
+                    <span>Welcome, Alex (Manager)</span>
+                    <div class="user-avatar" title="Alex"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav>
+            <div class="container nav-container">
+                <ul class="nav-links">
+                    <li><a href="#" class="nav-link active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-section="rooms"><i class="fas fa-bed"></i> Rooms</a></li>
+                    <li><a href="#" class="nav-link" data-section="customers"><i class="fas fa-users"></i> Customers</a></li>
+                    <li><a href="#" class="nav-link" data-section="reservations"><i class="fas fa-calendar-check"></i> Reservations</a></li>
+                    <li><a href="#" class="nav-link" data-section="staff"><i class="fas fa-user-tie"></i> Staff</a></li>
+                    <li><a href="#" class="nav-link" data-section="reports"><i class="fas fa-chart-bar"></i> Reports</a></li>
+                    <li><a href="#" class="nav-link" data-section="services"><i class="fas fa-concierge-bell"></i> Services</a></li>
+                    <li><a href="#" class="nav-link" data-section="location"><i class="fas fa-map-marker-alt"></i> Location</a></li>
+                </ul>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </nav>
+
+        <!-- Toast Notification -->
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Operation successful!</span>
+        </div>
+
+        <div class="container">
+            <!-- Dashboard Section (Default) -->
+            <section id="dashboard" class="content-section active">
+                <!-- Dashboard Cards -->
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <h3><i class="fas fa-bed card-icon"></i> Total Rooms</h3>
+                        <div class="card-value" id="totalRooms">85</div>
+                        <div class="card-desc" id="availableRooms">12 rooms available</div>
+                    </div>
+                    <div class="card">
+                        <h3><i class="fas fa-user-check card-icon"></i> Occupancy Rate</h3>
+                        <div class="card-value" id="occupancyRate">86%</div>
+                        <div class="card-desc">+2% from last week</div>
+                    </div>
+                    <div class="card">
+                        <h3><i class="fas fa-dollar-sign card-icon"></i> Today's Revenue</h3>
+                        <div class="card-value" id="todayRevenue">$12,540</div>
+                        <div class="card-desc">+$1,240 from yesterday</div>
+                    </div>
+                    <div class="card">
+                        <h3><i class="fas fa-star card-icon"></i> Guest Satisfaction</h3>
+                        <div class="card-value">4.8/5</div>
+                        <div class="card-desc">Based on 342 reviews</div>
+                    </div>
+                </div>
+
+                <div class="main-content">
+                    <!-- Booking Form -->
+                    <div class="booking-form">
+                        <h2><i class="fas fa-book"></i> New Reservation</h2>
+                        <form id="bookingForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="checkin">Check-in Date</label>
+                                    <input type="date" id="checkin" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="checkout">Check-out Date</label>
+                                    <input type="date" id="checkout" class="form-control" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="guestName">Guest Name</label>
+                                    <input type="text" id="guestName" class="form-control" placeholder="Full Name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="guestEmail">Email Address</label>
+                                    <input type="email" id="guestEmail" class="form-control" placeholder="guest@example.com" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="roomType">Room Type</label>
+                                    <select id="roomType" class="form-control" required>
+                                        <option value="">Select Room Type</option>
+                                        <option value="standard">Standard Room - $120/night</option>
+                                        <option value="deluxe">Deluxe Room - $180/night</option>
+                                        <option value="suite">Executive Suite - $280/night</option>
+                                        <option value="presidential">Presidential Suite - $450/night</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="guests">Number of Guests</label>
+                                    <select id="guests" class="form-control" required>
+                                        <option value="1">1 Guest</option>
+                                        <option value="2" selected>2 Guests</option>
+                                        <option value="3">3 Guests</option>
+                                        <option value="4">4 Guests</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="specialRequests">Special Requests</label>
+                                <textarea id="specialRequests" class="form-control" rows="3" placeholder="Any special requirements..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn">
+                                <i class="fas fa-check-circle"></i> Confirm Booking
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Room Status -->
+                    <div class="room-status">
+                        <h2><i class="fas fa-door-closed"></i> Room Status</h2>
+                        <div class="room-list" id="roomStatusList">
+                            <!-- Room items will be populated by JavaScript -->
+                        </div>
+                        <div style="margin-top: 20px; display: flex; gap: 15px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center;">
+                                <div style="width: 20px; height: 20px; background-color: rgba(40, 167, 69, 0.1); border: 1px solid var(--success); margin-right: 8px;"></div>
+                                <span>Available</span>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div style="width: 20px; height: 20px; background-color: rgba(220, 53, 69, 0.1); border: 1px solid var(--danger); margin-right: 8px;"></div>
+                                <span>Occupied</span>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div style="width: 20px; height: 20px; background-color: rgba(255, 193, 7, 0.1); border: 1px solid var(--warning); margin-right: 8px;"></div>
+                                <span>Maintenance</span>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div style="width: 20px; height: 20px; background-color: rgba(23, 162, 184, 0.1); border: 1px solid var(--info); margin-right: 8px;"></div>
+                                <span>Reserved</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rooms Section -->
+            <section id="rooms" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-bed"></i> Room Management</h2>
+                    <button class="btn btn-success" id="addRoomBtn">
+                        <i class="fas fa-plus"></i> Add New Room
+                    </button>
+                </div>
+                
+                <div class="search-filter">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <label for="roomSearch">Search Rooms</label>
+                            <input type="text" id="roomSearch" class="form-control" placeholder="Search by room number, type or status...">
+                        </div>
+                        <div class="form-group">
+                            <label for="roomTypeFilter">Filter by Type</label>
+                            <select id="roomTypeFilter" class="form-control">
+                                <option value="">All Types</option>
+                                <option value="standard">Standard</option>
+                                <option value="deluxe">Deluxe</option>
+                                <option value="suite">Suite</option>
+                                <option value="presidential">Presidential</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="roomStatusFilter">Filter by Status</label>
+                            <select id="roomStatusFilter" class="form-control">
+                                <option value="">All Status</option>
+                                <option value="available">Available</option>
+                                <option value="occupied">Occupied</option>
+                                <option value="reserved">Reserved</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Room No.</th>
+                            <th>Type</th>
+                            <th>Bed</th>
+                            <th>Rate</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roomsTable">
+                        <!-- Room data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Customers Section -->
+            <section id="customers" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-users"></i> Customer Management</h2>
+                    <button class="btn btn-success" id="addCustomerBtn">
+                        <i class="fas fa-user-plus"></i> Add New Customer
+                    </button>
+                </div>
+                
+                <div class="customer-section">
+                    <h3><i class="fas fa-star"></i> VIP Customers</h3>
+                    <div class="customer-cards" id="vipCustomers">
+                        <!-- VIP customers will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="search-filter">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <label for="customerSearch">Search Customers</label>
+                            <input type="text" id="customerSearch" class="form-control" placeholder="Search by name, email, or phone...">
+                        </div>
+                        <div class="form-group">
+                            <label for="customerTypeFilter">Filter by Type</label>
+                            <select id="customerTypeFilter" class="form-control">
+                                <option value="">All Customers</option>
+                                <option value="vip">VIP</option>
+                                <option value="regular">Regular</option>
+                                <option value="corporate">Corporate</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerStatusFilter">Filter by Status</label>
+                            <select id="customerStatusFilter" class="form-control">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="blacklisted">Blacklisted</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>Contact</th>
+                            <th>Type</th>
+                            <th>Visits</th>
+                            <th>Total Spent</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTable">
+                        <!-- Customer data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Reservations Section -->
+            <section id="reservations" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-calendar-check"></i> Reservations</h2>
+                    <button class="btn btn-success" id="newReservationBtn">
+                        <i class="fas fa-plus"></i> New Reservation
+                    </button>
+                </div>
+                
+                <div class="search-filter">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <label for="reservationSearch">Search Reservations</label>
+                            <input type="text" id="reservationSearch" class="form-control" placeholder="Search by guest name, room, or ID...">
+                        </div>
+                        <div class="form-group">
+                            <label for="reservationStatusFilter">Filter by Status</label>
+                            <select id="reservationStatusFilter" class="form-control">
+                                <option value="">All Status</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="checked-in">Checked In</option>
+                                <option value="checked-out">Checked Out</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reservationDateFilter">Filter by Date</label>
+                            <input type="date" id="reservationDateFilter" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Reservation ID</th>
+                            <th>Guest Name</th>
+                            <th>Room</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservationsTable">
+                        <!-- Reservation data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Staff Section -->
+            <section id="staff" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-tie"></i> Staff Management</h2>
+                    <button class="btn btn-success" id="addStaffBtn">
+                        <i class="fas fa-user-plus"></i> Add Staff Member
+                    </button>
+                </div>
+                
+                <div class="search-filter">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <label for="staffSearch">Search Staff</label>
+                            <input type="text" id="staffSearch" class="form-control" placeholder="Search by name, position or department...">
+                        </div>
+                        <div class="form-group">
+                            <label for="staffDeptFilter">Filter by Department</label>
+                            <select id="staffDeptFilter" class="form-control">
+                                <option value="">All Departments</option>
+                                <option value="front-desk">Front Desk</option>
+                                <option value="housekeeping">Housekeeping</option>
+                                <option value="kitchen">Kitchen</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="management">Management</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="staffStatusFilter">Filter by Status</label>
+                            <select id="staffStatusFilter" class="form-control">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="on-leave">On Leave</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>Position</th>
+                            <th>Department</th>
+                            <th>Contact</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staffTable">
+                        <!-- Staff data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Reports & Analytics</h2>
+                    <div>
+                        <button class="btn btn-info" id="exportReportBtn">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="search-filter">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <label for="reportType">Report Type</label>
+                            <select id="reportType" class="form-control">
+                                <option value="occupancy">Occupancy Report</option>
+                                <option value="revenue">Revenue Report</option>
+                                <option value="guest">Guest Report</option>
+                                <option value="staff">Staff Performance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportPeriod">Period</label>
+                            <select id="reportPeriod" class="form-control">
+                                <option value="today">Today</option>
+                                <option value="week" selected>This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="quarter">This Quarter</option>
+                                <option value="year">This Year</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="customDateRange" style="display: none;">
+                            <label>Custom Date Range</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="date" id="reportStartDate" class="form-control" style="flex: 1;">
+                                <span style="display: flex; align-items: center;">to</span>
+                                <input type="date" id="reportEndDate" class="form-control" style="flex: 1;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Occupancy Rate Trend</h3>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Occupancy Chart Visualization</p>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Revenue Breakdown</h3>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-pie"></i>
+                        <p>Revenue Chart Visualization</p>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Guest Feedback Analysis</h3>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-bar"></i>
+                        <p>Guest Satisfaction Chart</p>
+                    </div>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Occupancy</th>
+                            <th>Revenue</th>
+                            <th>New Guests</th>
+                            <th>Avg. Rating</th>
+                            <th>Total Bookings</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTable">
+                        <!-- Report data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Services Section -->
+            <section id="services" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-concierge-bell"></i> Hotel Services</h2>
+                    <button class="btn btn-success" id="addServiceBtn">
+                        <i class="fas fa-plus"></i> Add Service
+                    </button>
+                </div>
+                
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <div class="img-container" style="background-image: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');"></div>
+                        <h3><i class="fas fa-utensils card-icon"></i> Restaurant</h3>
+                        <div class="card-value">24/7</div>
+                        <div class="card-desc">Breakfast, Lunch & Dinner</div>
+                    </div>
+                    <div class="card">
+                        <div class="img-container" style="background-image: url('https://images.unsplash.com/photo-1575429198097-0414ec08e8cd?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');"></div>
+                        <h3><i class="fas fa-swimming-pool card-icon"></i> Swimming Pool</h3>
+                        <div class="card-value">6 AM - 10 PM</div>
+                        <div class="card-desc">Heated & Outdoor Pool</div>
+                    </div>
+                    <div class="card">
+                        <div class="img-container" style="background-image: url('https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');"></div>
+                        <h3><i class="fas fa-spa card-icon"></i> Spa & Wellness</h3>
+                        <div class="card-value">9 AM - 9 PM</div>
+                        <div class="card-desc">Massage & Treatments</div>
+                    </div>
+                    <div class="card">
+                        <div class="img-container" style="background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');"></div>
+                        <h3><i class="fas fa-dumbbell card-icon"></i> Fitness Center</h3>
+                        <div class="card-value">5 AM - 11 PM</div>
+                        <div class="card-desc">Modern Equipment</div>
+                    </div>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Service Name</th>
+                            <th>Department</th>
+                            <th>Availability</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesTable">
+                        <!-- Service data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Location Section -->
+            <section id="location" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-map-marker-alt"></i> Hotel Location</h2>
+                </div>
+                
+                <div class="map-section">
+                    <div id="hotel-map"></div>
+                    <div class="location-info">
+                        <h4>Grand Plaza Hotel</h4>
+                        <p><i class="fas fa-map-pin"></i> 767 5th Avenue, Manhattan, New York, NY 10153</p>
+                        <p><i class="fas fa-phone"></i> +1 (212) 310-6300</p>
+                        <p><i class="fas fa-envelope"></i> info@grandplazahotel.com</p>
+                        <p><i class="fas fa-car"></i> Valet parking available • 24/7 concierge • Free Wi-Fi</p>
+                    </div>
+                </div>
+                
+                <div class="main-content">
+                    <div class="card">
+                        <div class="img-container" style="background-image: url('https://images.unsplash.com/photo-1552233707-db9c57e22ee8?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');"></div>
+                        <h3><i class="fas fa-directions card-icon"></i> Directions</h3>
+                        <p><strong>From JFK Airport:</strong> Take I-678 N to I-495 W. Take exit 17 for Queens Midtown Tunnel. Continue on E 37th St to 5th Avenue.</p>
+                        <p><strong>From LaGuardia Airport:</strong> Take Grand Central Pkwy to I-278 W. Take exit 31 for Queens Plaza South. Continue on Queens Blvd to 5th Avenue.</p>
+                    </div>
+                    <div class="card">
+                        <div class="img-container" style="background-image: url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80');"></div>
+                        <h3><i class="fas fa-landmark card-icon"></i> Nearby Attractions</h3>
+                        <ul>
+                            <li><strong>Central Park</strong> - 0.8 miles</li>
+                            <li><strong>Rockefeller Center</strong> - 0.3 miles</li>
+                            <li><strong>Times Square</strong> - 1.2 miles</li>
+                            <li><strong>Broadway Theaters</strong> - 1.0 miles</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Edit Modal -->
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-edit"></i> Edit Details</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="edit-tabs" id="editTabs">
+                        <button class="edit-tab active" data-tab="room">Room</button>
+                        <button class="edit-tab" data-tab="staff">Staff</button>
+                        <button class="edit-tab" data-tab="customer">Customer</button>
+                        <button class="edit-tab" data-tab="service">Service</button>
+                        <button class="edit-tab" data-tab="reservation">Reservation</button>
+                    </div>
+                    
+                    <!-- Room Edit Form -->
+                    <div id="roomEditForm" class="edit-form-section active">
+                        <form id="editRoomForm">
+                            <input type="hidden" id="editRoomId">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editRoomNumber">Room Number</label>
+                                    <input type="text" id="editRoomNumber" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editRoomType">Room Type</label>
+                                    <select id="editRoomType" class="form-control" required>
+                                        <option value="standard">Standard</option>
+                                        <option value="deluxe">Deluxe</option>
+                                        <option value="suite">Suite</option>
+                                        <option value="presidential">Presidential</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editBedType">Bed Type</label>
+                                    <select id="editBedType" class="form-control" required>
+                                        <option value="Single">Single</option>
+                                        <option value="Double">Double</option>
+                                        <option value="Queen">Queen</option>
+                                        <option value="King">King</option>
+                                        <option value="King x2">King x2</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editMaxGuests">Max Guests</label>
+                                    <select id="editMaxGuests" class="form-control" required>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editRoomRate">Rate per Night ($)</label>
+                                    <input type="number" id="editRoomRate" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editRoomSize">Room Size (sq ft)</label>
+                                    <input type="text" id="editRoomSize" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editRoomStatus">Status</label>
+                                <select id="editRoomStatus" class="form-control" required>
+                                    <option value="available">Available</option>
+                                    <option value="occupied">Occupied</option>
+                                    <option value="reserved">Reserved</option>
+                                    <option value="maintenance">Maintenance</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editAmenities">Amenities (comma separated)</label>
+                                <input type="text" id="editAmenities" class="form-control" placeholder="WiFi, TV, AC, Minibar, etc." required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editRoomImage">Room Image URL</label>
+                                <input type="text" id="editRoomImage" class="form-control" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div class="action-buttons">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                                <button type="button" class="btn btn-danger" id="cancelEditBtn">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Staff Edit Form -->
+                    <div id="staffEditForm" class="edit-form-section">
+                        <form id="editStaffForm">
+                            <input type="hidden" id="editStaffId">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editStaffName">Full Name</label>
+                                    <input type="text" id="editStaffName" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editStaffPosition">Position</label>
+                                    <input type="text" id="editStaffPosition" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editStaffDepartment">Department</label>
+                                    <select id="editStaffDepartment" class="form-control" required>
+                                        <option value="front-desk">Front Desk</option>
+                                        <option value="housekeeping">Housekeeping</option>
+                                        <option value="kitchen">Kitchen</option>
+                                        <option value="maintenance">Maintenance</option>
+                                        <option value="management">Management</option>
+                                        <option value="security">Security</option>
+                                        <option value="spa">Spa & Wellness</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editStaffShift">Shift</label>
+                                    <select id="editStaffShift" class="form-control" required>
+                                        <option value="morning">Morning (7 AM - 3 PM)</option>
+                                        <option value="day">Day (9 AM - 5 PM)</option>
+                                        <option value="evening">Evening (3 PM - 11 PM)</option>
+                                        <option value="night">Night (11 PM - 7 AM)</option>
+                                        <option value="flexible">Flexible</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editStaffEmail">Email</label>
+                                    <input type="email" id="editStaffEmail" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editStaffPhone">Phone</label>
+                                    <input type="text" id="editStaffPhone" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editStaffSalary">Salary ($/month)</label>
+                                    <input type="number" id="editStaffSalary" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editStaffHireDate">Hire Date</label>
+                                    <input type="date" id="editStaffHireDate" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editStaffStatus">Status</label>
+                                <select id="editStaffStatus" class="form-control" required>
+                                    <option value="active">Active</option>
+                                    <option value="on-leave">On Leave</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editStaffImage">Profile Image URL</label>
+                                <input type="text" id="editStaffImage" class="form-control" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div class="action-buttons">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                                <button type="button" class="btn btn-danger" id="cancelStaffEditBtn">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Customer Edit Form -->
+                    <div id="customerEditForm" class="edit-form-section">
+                        <form id="editCustomerForm">
+                            <input type="hidden" id="editCustomerId">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editCustomerName">Full Name</label>
+                                    <input type="text" id="editCustomerName" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editCustomerEmail">Email</label>
+                                    <input type="email" id="editCustomerEmail" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editCustomerPhone">Phone</label>
+                                    <input type="text" id="editCustomerPhone" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editCustomerType">Customer Type</label>
+                                    <select id="editCustomerType" class="form-control" required>
+                                        <option value="regular">Regular</option>
+                                        <option value="vip">VIP</option>
+                                        <option value="corporate">Corporate</option>
+                                        <option value="long-term">Long-term</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editCustomerAddress">Address</label>
+                                    <input type="text" id="editCustomerAddress" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="editCustomerCompany">Company</label>
+                                    <input type="text" id="editCustomerCompany" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editCustomerVisits">Total Visits</label>
+                                    <input type="number" id="editCustomerVisits" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editCustomerTotalSpent">Total Spent ($)</label>
+                                    <input type="number" id="editCustomerTotalSpent" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCustomerStatus">Status</label>
+                                <select id="editCustomerStatus" class="form-control" required>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="blacklisted">Blacklisted</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editCustomerImage">Profile Image URL</label>
+                                <input type="text" id="editCustomerImage" class="form-control" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div class="form-group">
+                                <label for="editCustomerNotes">Special Notes</label>
+                                <textarea id="editCustomerNotes" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="action-buttons">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                                <button type="button" class="btn btn-danger" id="cancelCustomerEditBtn">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Service Edit Form -->
+                    <div id="serviceEditForm" class="edit-form-section">
+                        <form id="editServiceForm">
+                            <input type="hidden" id="editServiceId">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editServiceName">Service Name</label>
+                                    <input type="text" id="editServiceName" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editServiceDepartment">Department</label>
+                                    <select id="editServiceDepartment" class="form-control" required>
+                                        <option value="restaurant">Restaurant</option>
+                                        <option value="spa">Spa & Wellness</option>
+                                        <option value="recreation">Recreation</option>
+                                        <option value="transportation">Transportation</option>
+                                        <option value="business">Business Center</option>
+                                        <option value="housekeeping">Housekeeping</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editServiceAvailability">Availability</label>
+                                    <input type="text" id="editServiceAvailability" class="form-control" placeholder="e.g., 9 AM - 9 PM" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editServicePrice">Price</label>
+                                    <input type="text" id="editServicePrice" class="form-control" placeholder="e.g., $50/hour" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editServiceStatus">Status</label>
+                                <select id="editServiceStatus" class="form-control" required>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="seasonal">Seasonal</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editServiceDescription">Description</label>
+                                <textarea id="editServiceDescription" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="editServiceImage">Service Image URL</label>
+                                <input type="text" id="editServiceImage" class="form-control" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div class="action-buttons">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                                <button type="button" class="btn btn-danger" id="cancelServiceEditBtn">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Reservation Edit Form -->
+                    <div id="reservationEditForm" class="edit-form-section">
+                        <form id="editReservationForm">
+                            <input type="hidden" id="editReservationId">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editReservationGuest">Guest Name</label>
+                                    <input type="text" id="editReservationGuest" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editReservationRoom">Room Number</label>
+                                    <input type="text" id="editReservationRoom" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editReservationCheckIn">Check-in Date</label>
+                                    <input type="date" id="editReservationCheckIn" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editReservationCheckOut">Check-out Date</label>
+                                    <input type="date" id="editReservationCheckOut" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editReservationGuests">Number of Guests</label>
+                                    <select id="editReservationGuests" class="form-control" required>
+                                        <option value="1">1 Guest</option>
+                                        <option value="2">2 Guests</option>
+                                        <option value="3">3 Guests</option>
+                                        <option value="4">4 Guests</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="editReservationAmount">Total Amount ($)</label>
+                                    <input type="number" id="editReservationAmount" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="editReservationStatus">Status</label>
+                                <select id="editReservationStatus" class="form-control" required>
+                                    <option value="confirmed">Confirmed</option>
+                                    <option value="checked-in">Checked In</option>
+                                    <option value="checked-out">Checked Out</option>
+                                    <option value="cancelled">Cancelled</option>
+                                    <option value="no-show">No Show</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editReservationSpecialRequests">Special Requests</label>
+                                <textarea id="editReservationSpecialRequests" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="editReservationPaymentMethod">Payment Method</label>
+                                <select id="editReservationPaymentMethod" class="form-control">
+                                    <option value="credit-card">Credit Card</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="bank-transfer">Bank Transfer</option>
+                                    <option value="paypal">PayPal</option>
+                                    <option value="not-paid">Not Paid</option>
+                                </select>
+                            </div>
+                            <div class="action-buttons">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                                <button type="button" class="btn btn-danger" id="cancelReservationEditBtn">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h3>Grand Plaza Hotel</h3>
+                        <p>Experience luxury and comfort at our 5-star hotel located in the heart of Manhattan. We offer world-class amenities and exceptional service.</p>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Quick Links</h3>
+                        <ul>
+                            <li><a href="#" class="nav-link" data-section="dashboard">Dashboard</a></li>
+                            <li><a href="#" class="nav-link" data-section="rooms">Rooms</a></li>
+                            <li><a href="#" class="nav-link" data-section="customers">Customers</a></li>
+                            <li><a href="#" class="nav-link" data-section="reservations">Reservations</a></li>
+                            <li><a href="#" class="nav-link" data-section="staff">Staff</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Management</h3>
+                        <ul>
+                            <li><a href="#">Reservation System</a></li>
+                            <li><a href="#">Staff Management</a></li>
+                            <li><a href="#">Inventory Control</a></li>
+                            <li><a href="#">Financial Reports</a></li>
+                            <li><a href="#">Customer Feedback</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="copyright">
+                    &copy; 2023 Grand Plaza Hotel Management System. All rights reserved.<br>
+                    Manager: Ahmad Ali | Contact: ahmad.ali@grandplazahotel.com
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Image URLs for demonstration
+        const imageUrls = {
+            rooms: {
+                standard: [
+                    'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                    'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+                ],
+                deluxe: [
+                    'https://images.unsplash.com/photo-1566665797739-1674de7a421a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                    'https://images.unsplash.com/photo-1590490360182-c33d57733427?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+                ],
+                suite: [
+                    'https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                    'https://images.unsplash.com/photo-1568495248636-6432b97bd949?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+                ],
+                presidential: [
+                    'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                    'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+                ]
+            },
+            staff: [
+                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+            ],
+            customers: [
+                'https://images.unsplash.com/photo-1504593811423-6dd665756598?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1499952127939-9bbf5af6c51c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1508214893118-1d3f2c4b127a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+            ],
+            services: [
+                'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1540555700478-4be289fbecef?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1554679665-f5537f187268?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1582735689369-4fe89db7114c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
+                'https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80'
+            ]
+        };
+
+        // Hotel Management System Data
+        const hotelData = {
+            rooms: [
+                { id: 101, type: "standard", bed: "Queen", amenities: "WiFi, TV, AC", rate: 120, status: "available", size: "250 sq ft", maxGuests: 2, image: imageUrls.rooms.standard[0] },
+                { id: 102, type: "deluxe", bed: "King", amenities: "WiFi, TV, AC, Minibar", rate: 180, status: "occupied", size: "350 sq ft", maxGuests: 3, image: imageUrls.rooms.deluxe[0] },
+                { id: 103, type: "standard", bed: "Double", amenities: "WiFi, TV, AC", rate: 120, status: "available", size: "250 sq ft", maxGuests: 2, image: imageUrls.rooms.standard[1] },
+                { id: 104, type: "suite", bed: "King + Sofa", amenities: "WiFi, TV, AC, Kitchenette", rate: 280, status: "reserved", size: "500 sq ft", maxGuests: 4, image: imageUrls.rooms.suite[0] },
+                { id: 105, type: "deluxe", bed: "King", amenities: "WiFi, TV, AC, Minibar", rate: 180, status: "maintenance", size: "350 sq ft", maxGuests: 3, image: imageUrls.rooms.deluxe[1] },
+                { id: 201, type: "presidential", bed: "King x2", amenities: "WiFi, TV, AC, Jacuzzi", rate: 450, status: "occupied", size: "800 sq ft", maxGuests: 4, image: imageUrls.rooms.presidential[0] },
+                { id: 202, type: "suite", bed: "King + Sofa", amenities: "WiFi, TV, AC, Kitchenette", rate: 280, status: "available", size: "500 sq ft", maxGuests: 4, image: imageUrls.rooms.suite[1] },
+                { id: 203, type: "deluxe", bed: "King", amenities: "WiFi, TV, AC, Minibar", rate: 180, status: "available", size: "350 sq ft", maxGuests: 3, image: imageUrls.rooms.deluxe[0] },
+                { id: 204, type: "standard", bed: "Queen", amenities: "WiFi, TV, AC", rate: 120, status: "occupied", size: "250 sq ft", maxGuests: 2, image: imageUrls.rooms.standard[0] },
+                { id: 301, type: "suite", bed: "King + Sofa", amenities: "WiFi, TV, AC, Kitchenette", rate: 280, status: "reserved", size: "500 sq ft", maxGuests: 4, image: imageUrls.rooms.suite[0] },
+                { id: 302, type: "deluxe", bed: "King", amenities: "WiFi, TV, AC, Minibar", rate: 180, status: "available", size: "350 sq ft", maxGuests: 3, image: imageUrls.rooms.deluxe[1] },
+                { id: 303, type: "standard", bed: "Double", amenities: "WiFi, TV, AC", rate: 120, status: "maintenance", size: "250 sq ft", maxGuests: 2, image: imageUrls.rooms.standard[1] },
+                { id: 304, type: "presidential", bed: "King x2", amenities: "WiFi, TV, AC, Jacuzzi", rate: 450, status: "occupied", size: "800 sq ft", maxGuests: 4, image: imageUrls.rooms.presidential[1] }
+            ],
+            customers: [
+                { id: "CUST-001", name: "John Smith", email: "john.smith@email.com", phone: "+1 (212) 555-0123", type: "vip", visits: 15, totalSpent: 12500, status: "active", image: imageUrls.customers[0], address: "123 Park Ave, New York", company: "Smith Corp", notes: "Prefers high floor, non-smoking" },
+                { id: "CUST-002", name: "Emma Johnson", email: "emma.j@email.com", phone: "+1 (212) 555-0124", type: "corporate", visits: 8, totalSpent: 8200, status: "active", image: imageUrls.customers[1], address: "456 Madison Ave, New York", company: "Johnson Enterprises", notes: "Frequent business traveler" },
+                { id: "CUST-003", name: "Michael Brown", email: "michael.b@email.com", phone: "+1 (212) 555-0125", type: "vip", visits: 22, totalSpent: 18500, status: "active", image: imageUrls.customers[2], address: "789 5th Ave, New York", company: "Brown Holdings", notes: "VIP - Diamond member" },
+                { id: "CUST-004", name: "Sarah Williams", email: "sarah.w@email.com", phone: "+1 (212) 555-0126", type: "regular", visits: 3, totalSpent: 2400, status: "active", image: imageUrls.customers[3], address: "321 Lexington Ave, New York", company: "", notes: "Honeymoon stay - anniversary next visit" },
+                { id: "CUST-005", name: "David Miller", email: "david.m@email.com", phone: "+1 (212) 555-0127", type: "corporate", visits: 12, totalSpent: 10500, status: "active", image: imageUrls.customers[4], address: "654 Broadway, New York", company: "Miller Tech", notes: "Technical conferences" },
+                { id: "CUST-006", name: "Lisa Davis", email: "lisa.d@email.com", phone: "+1 (212) 555-0128", type: "vip", visits: 18, totalSpent: 15200, status: "active", image: imageUrls.customers[5], address: "987 Wall Street, New York", company: "Davis Financial", notes: "Prefers suite with city view" },
+                { id: "CUST-007", name: "Robert Wilson", email: "robert.w@email.com", phone: "+1 (212) 555-0129", type: "regular", visits: 5, totalSpent: 3200, status: "inactive", image: imageUrls.customers[6], address: "147 3rd Ave, New York", company: "", notes: "Last visit 6 months ago" },
+                { id: "CUST-008", name: "Maria Garcia", email: "maria.g@email.com", phone: "+1 (212) 555-0130", type: "corporate", visits: 9, totalSpent: 7600, status: "active", image: imageUrls.customers[7], address: "258 Park Ave South, New York", company: "Garcia Media", notes: "Media executive - requires early check-in" }
+            ],
+            reservations: [
+                { id: "RES-001", guestName: "John Smith", room: "201", checkIn: "2023-10-15", checkOut: "2023-10-20", guests: 2, amount: 2250, status: "checked-in", paymentMethod: "credit-card", specialRequests: "High floor, non-smoking room" },
+                { id: "RES-002", guestName: "Emma Johnson", room: "104", checkIn: "2023-10-18", checkOut: "2023-10-22", guests: 1, amount: 1120, status: "confirmed", paymentMethod: "corporate-account", specialRequests: "Business center access needed" },
+                { id: "RES-003", guestName: "Michael Brown", room: "301", checkIn: "2023-10-20", checkOut: "2023-10-25", guests: 2, amount: 1400, status: "confirmed", paymentMethod: "credit-card", specialRequests: "Airport pickup required" },
+                { id: "RES-004", guestName: "Sarah Williams", room: "102", checkIn: "2023-10-10", checkOut: "2023-10-17", guests: 2, amount: 1260, status: "checked-out", paymentMethod: "credit-card", specialRequests: "Honeymoon decorations" },
+                { id: "RES-005", guestName: "David Miller", room: "204", checkIn: "2023-10-12", checkOut: "2023-10-16", guests: 1, amount: 480, status: "checked-in", paymentMethod: "corporate-account", specialRequests: "Quiet room, away from elevator" },
+                { id: "RES-006", guestName: "Lisa Davis", room: "202", checkIn: "2023-10-25", checkOut: "2023-10-30", guests: 2, amount: 1400, status: "confirmed", paymentMethod: "credit-card", specialRequests: "Suite with city view" },
+                { id: "RES-007", guestName: "Robert Wilson", room: "103", checkIn: "2023-10-05", checkOut: "2023-10-12", guests: 2, amount: 840, status: "checked-out", paymentMethod: "credit-card", specialRequests: "Late checkout if possible" },
+                { id: "RES-008", guestName: "Maria Garcia", room: "203", checkIn: "2023-10-22", checkOut: "2023-10-28", guests: 1, amount: 1080, status: "confirmed", paymentMethod: "corporate-account", specialRequests: "Early check-in at 10 AM" }
+            ],
+            staff: [
+                { id: "EMP-001", name: "John Doe", position: "Manager", department: "front-desk", contact: "john.doe@hotel.com", shift: "Day (9 AM - 5 PM)", status: "active", salary: 4500, hireDate: "2020-01-15", image: imageUrls.staff[0], phone: "+1 (212) 555-0101" },
+                { id: "EMP-002", name: "Jane Smith", position: "Receptionist", department: "front-desk", contact: "jane.smith@hotel.com", shift: "Morning (7 AM - 3 PM)", status: "active", salary: 3200, hireDate: "2021-03-10", image: imageUrls.staff[1], phone: "+1 (212) 555-0102" },
+                { id: "EMP-003", name: "Robert Johnson", position: "Head Chef", department: "kitchen", contact: "robert.j@hotel.com", shift: "Evening (2 PM - 10 PM)", status: "active", salary: 5000, hireDate: "2019-07-22", image: imageUrls.staff[2], phone: "+1 (212) 555-0103" },
+                { id: "EMP-004", name: "Emily Williams", position: "Housekeeping Supervisor", department: "housekeeping", contact: "emily.w@hotel.com", shift: "Day (8 AM - 4 PM)", status: "active", salary: 3500, hireDate: "2020-11-05", image: imageUrls.staff[3], phone: "+1 (212) 555-0104" },
+                { id: "EMP-005", name: "Michael Brown", position: "Maintenance Technician", department: "maintenance", contact: "michael.b@hotel.com", shift: "Day (9 AM - 5 PM)", status: "on-leave", salary: 3000, hireDate: "2021-08-14", image: imageUrls.staff[4], phone: "+1 (212) 555-0105" },
+                { id: "EMP-006", name: "Sarah Davis", position: "Concierge", department: "front-desk", contact: "sarah.d@hotel.com", shift: "Evening (3 PM - 11 PM)", status: "active", salary: 3400, hireDate: "2022-02-28", image: imageUrls.staff[5], phone: "+1 (212) 555-0106" },
+                { id: "EMP-007", name: "David Wilson", position: "Spa Manager", department: "spa", contact: "david.w@hotel.com", shift: "Day (10 AM - 6 PM)", status: "active", salary: 4200, hireDate: "2020-05-17", image: imageUrls.staff[6], phone: "+1 (212) 555-0107" },
+                { id: "EMP-008", name: "Lisa Taylor", position: "Housekeeper", department: "housekeeping", contact: "lisa.t@hotel.com", shift: "Morning (6 AM - 2 PM)", status: "active", salary: 2800, hireDate: "2022-09-12", image: imageUrls.staff[7], phone: "+1 (212) 555-0108" }
+            ],
+            services: [
+                { id: "SVC-001", name: "Breakfast Buffet", department: "restaurant", availability: "6 AM - 11 AM", price: "$25/person", status: "active", image: imageUrls.services[0], description: "International breakfast buffet with live cooking stations" },
+                { id: "SVC-002", name: "Airport Transfer", department: "transportation", availability: "24/7", price: "$50/one-way", status: "active", image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80", description: "Luxury car service to/from all major airports" },
+                { id: "SVC-003", name: "Spa Massage", department: "spa", availability: "9 AM - 9 PM", price: "$80/hour", status: "active", image: imageUrls.services[2], description: "Professional massage therapy and wellness treatments" },
+                { id: "SVC-004", name: "Room Service", department: "restaurant", availability: "24/7", price: "Menu-based", status: "active", image: imageUrls.services[3], description: "24-hour in-room dining with extensive menu" },
+                { id: "SVC-005", name: "Laundry Service", department: "housekeeping", availability: "8 AM - 8 PM", price: "Per item", status: "active", image: imageUrls.services[4], description: "Express laundry and dry cleaning service" },
+                { id: "SVC-006", name: "Meeting Room", department: "business", availability: "7 AM - 10 PM", price: "$100/hour", status: "active", image: imageUrls.services[5], description: "Fully equipped meeting rooms with AV facilities" }
+            ],
+            reports: [
+                { date: "2023-10-15", occupancy: "85%", revenue: "$12,540", newGuests: 24, rating: "4.7", bookings: 18 },
+                { date: "2023-10-14", occupancy: "82%", revenue: "$11,300", newGuests: 21, rating: "4.6", bookings: 15 },
+                { date: "2023-10-13", occupancy: "88%", revenue: "$13,200", newGuests: 28, rating: "4.8", bookings: 22 },
+                { date: "2023-10-12", occupancy: "79%", revenue: "$10,850", newGuests: 19, rating: "4.5", bookings: 14 },
+                { date: "2023-10-11", occupancy: "91%", revenue: "$14,300", newGuests: 32, rating: "4.9", bookings: 26 },
+                { date: "2023-10-10", occupancy: "86%", revenue: "$12,100", newGuests: 25, rating: "4.7", bookings: 19 },
+                { date: "2023-10-09", occupancy: "84%", revenue: "$11,800", newGuests: 22, rating: "4.6", bookings: 17 }
+            ]
+        };
+
+        // Current edit type and id
+        let currentEditType = '';
+        let currentEditId = '';
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize map with accurate location (Trump Tower, NYC)
+            initMap();
+            
+            // Set default dates for booking form
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            const formatDate = (date) => {
+                return date.toISOString().split('T')[0];
+            };
+            
+            document.getElementById('checkin').value = formatDate(today);
+            document.getElementById('checkout').value = formatDate(tomorrow);
+            document.getElementById('guestName').value = "John Smith";
+            document.getElementById('guestEmail').value = "john.smith@example.com";
+            
+            // Initialize displays
+            renderRoomStatus();
+            renderRoomsTable();
+            renderCustomersTable();
+            renderVIPCustomers();
+            renderReservationsTable();
+            renderStaffTable();
+            renderServicesTable();
+            renderReportsTable();
+            
+            // Update dashboard stats
+            updateDashboardStats();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Update dashboard data periodically (simulated)
+            setInterval(updateDashboardData, 10000);
+        });
+
+        // Initialize the map with accurate Grand Plaza Hotel location (Trump Tower, NYC)
+        function initMap() {
+            // Grand Plaza Hotel location (Trump Tower, NYC)
+            const hotelLocation = [40.762428, -73.973794];
+            
+            // Create map
+            const map = L.map('hotel-map').setView(hotelLocation, 17);
+            
+            // Add tile layer (OpenStreetMap)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add custom hotel marker
+            const hotelIcon = L.divIcon({
+                html: '<i class="fas fa-hotel" style="color: #d4af37; font-size: 40px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);"></i>',
+                iconSize: [40, 40],
+                className: 'hotel-marker'
+            });
+            
+            const hotelMarker = L.marker(hotelLocation, {icon: hotelIcon}).addTo(map)
+                .bindPopup(`
+                    <div style="text-align: center;">
+                        <h3 style="margin: 0; color: #1a365d;"><b>Grand Plaza Hotel</b></h3>
+                        <p style="margin: 5px 0;">767 5th Avenue, Manhattan</p>
+                        <p style="margin: 5px 0;">New York, NY 10153</p>
+                        <p style="margin: 5px 0;">★★★★★ Luxury Hotel</p>
+                        <a href="tel:+12123106300" style="color: #1a365d;">+1 (212) 310-6300</a>
+                    </div>
+                `)
+                .openPopup();
+            
+            // Add nearby attractions
+            const attractions = [
+                {name: "Central Park", coords: [40.7812, -73.9665], distance: "0.8 miles"},
+                {name: "Rockefeller Center", coords: [40.7587, -73.9787], distance: "0.3 miles"},
+                {name: "Times Square", coords: [40.7580, -73.9855], distance: "1.2 miles"},
+                {name: "Museum of Modern Art", coords: [40.7614, -73.9776], distance: "0.2 miles"}
+            ];
+            
+            attractions.forEach(attraction => {
+                L.marker(attraction.coords).addTo(map)
+                    .bindPopup(`<b>${attraction.name}</b><br>${attraction.distance} from hotel`);
+            });
+            
+            // Add a circle around hotel showing 10-minute walk radius (approx 0.5 miles)
+            L.circle(hotelLocation, {
+                color: '#d4af37',
+                fillColor: '#d4af37',
+                fillOpacity: 0.1,
+                weight: 2,
+                radius: 800 // Approximately 0.5 miles in meters
+            }).addTo(map).bindPopup("10-minute walk radius from hotel");
+            
+            // Add walking route to Central Park
+            const centralParkRoute = [
+                [40.762428, -73.973794], // Hotel
+                [40.7640, -73.9740],
+                [40.7660, -73.9730],
+                [40.7680, -73.9710],
+                [40.7700, -73.9690],
+                [40.7720, -73.9670],
+                [40.7740, -73.9650],
+                [40.7760, -73.9660],
+                [40.7780, -73.9665],
+                [40.7812, -73.9665]  // Central Park
+            ];
+            
+            L.polyline(centralParkRoute, {
+                color: '#1a365d',
+                weight: 3,
+                opacity: 0.7,
+                dashArray: '10, 10'
+            }).addTo(map).bindPopup("Walking route to Central Park");
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            const totalRooms = hotelData.rooms.length;
+            const availableRooms = hotelData.rooms.filter(room => room.status === 'available').length;
+            const occupiedRooms = hotelData.rooms.filter(room => room.status === 'occupied').length;
+            const occupancyRate = Math.round((occupiedRooms / totalRooms) * 100);
+            
+            document.getElementById('totalRooms').textContent = totalRooms;
+            document.getElementById('availableRooms').textContent = `${availableRooms} rooms available`;
+            document.getElementById('occupancyRate').textContent = `${occupancyRate}%`;
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.className = 'toast';
+            toast.classList.add(type);
+            toast.style.display = 'flex';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Render room status on dashboard
+        function renderRoomStatus() {
+            const roomList = document.getElementById('roomStatusList');
+            roomList.innerHTML = '';
+            
+            hotelData.rooms.forEach(room => {
+                const roomElement = document.createElement('div');
+                roomElement.className = `room-item room-${room.status}`;
+                roomElement.textContent = `${room.id} - ${room.status.charAt(0).toUpperCase() + room.status.slice(1)}`;
+                roomElement.dataset.roomId = room.id;
+                
+                // Add click event to show room details
+                roomElement.addEventListener('click', () => {
+                    showRoomDetails(room.id);
+                });
+                
+                roomList.appendChild(roomElement);
+            });
+        }
+
+        // Render rooms table
+        function renderRoomsTable(filteredRooms = null) {
+            const rooms = filteredRooms || hotelData.rooms;
+            const table = document.getElementById('roomsTable');
+            table.innerHTML = '';
+            
+            rooms.forEach(room => {
+                const row = document.createElement('tr');
+                
+                // Determine status class
+                let statusClass = 'status-available';
+                if (room.status === 'occupied') statusClass = 'status-occupied';
+                else if (room.status === 'maintenance') statusClass = 'status-maintenance';
+                else if (room.status === 'reserved') statusClass = 'status-checkin';
+                
+                // Capitalize room type
+                const roomType = room.type.charAt(0).toUpperCase() + room.type.slice(1);
+                
+                row.innerHTML = `
+                    <td><img src="${room.image || imageUrls.rooms.standard[0]}" alt="Room ${room.id}" class="room-img"></td>
+                    <td>${room.id}</td>
+                    <td>${roomType}</td>
+                    <td>${room.bed}</td>
+                    <td>$${room.rate}/night</td>
+                    <td><span class="status-badge ${statusClass}">${room.status.charAt(0).toUpperCase() + room.status.slice(1)}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-sm btn-info" onclick="showRoomDetails(${room.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="editItem('room', ${room.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteItem('room', ${room.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                table.appendChild(row);
+            });
+        }
+
+        // Render customers table
+        function renderCustomersTable(filteredCustomers = null) {
+            const customers = filteredCustomers || hotelData.customers;
+            const table = document.getElementById('customersTable');
+            table.innerHTML = '';
+            
+            customers.forEach(customer => {
+                const row = document.createElement('tr');
+                
+                // Determine status class
+                let statusClass = 'status-available';
+                if (customer.status === 'inactive') statusClass = 'status-checkout';
+                else if (customer.status === 'blacklisted') statusClass = 'status-occupied';
+                
+                row.innerHTML = `
+                    <td><img src="${customer.image || imageUrls.customers[0]}" alt="${customer.name}" class="customer-img"></td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}<br>${customer.phone}</td>
+                    <td>${customer.type.charAt(0).toUpperCase() + customer.type.slice(1)}</td>
+                    <td>${customer.visits}</td>
+                    <td>$${customer.totalSpent.toLocaleString()}</td>
+                    <td><span class="status-badge ${statusClass}">${customer.status.charAt(0).toUpperCase() + customer.status.slice(1)}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-sm btn-info" onclick="viewCustomerDetails('${customer.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="editItem('customer', '${customer.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteItem('customer', '${customer.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                table.appendChild(row);
+            });
+        }
+
+        // Render VIP customers
+        function renderVIPCustomers() {
+            const vipContainer = document.getElementById('vipCustomers');
+            const vipCustomers = hotelData.customers.filter(c => c.type === 'vip');
+            vipContainer.innerHTML = '';
+            
+            vipCustomers.forEach(customer => {
+                const card = document.createElement('div');
+                card.className = 'customer-card';
+                card.innerHTML = `
+                    <img src="${customer.image || imageUrls.customers[0]}" alt="${customer.name}" class="customer-img">
+                    <div class="customer-info">
+                        <h4>${customer.name}</h4>
+                        <p><i class="fas fa-crown" style="color: var(--secondary);"></i> VIP Customer</p>
+                        <p><i class="fas fa-phone"></i> ${customer.phone}</p>
+                        <p><i class="fas fa-money-bill-wave"></i> Total: $${customer.totalSpent.toLocaleString()}</p>
+                    </div>
+                `;
+                vipContainer.appendChild(card);
+            });
+        }
+
+        // Render reservations table
+        function renderReservationsTable(filteredReservations = null) {
+            const reservations = filteredReservations || hotelData.reservations;
+            const table = document.getElementById('reservationsTable');
+            table.innerHTML = '';
+            
+            reservations.forEach(reservation => {
+                const row = document.createElement('tr');
+                
+                // Determine status class
+                let statusClass = 'status-checkin';
+                if (reservation.status === 'confirmed') statusClass = 'status-available';
+                else if (reservation.status === 'checked-out') statusClass = 'status-checkout';
+                else if (reservation.status === 'cancelled') statusClass = 'status-occupied';
+                else if (reservation.status === 'no-show') statusClass = 'status-maintenance';
+                
+                row.innerHTML = `
+                    <td>${reservation.id}</td>
+                    <td>${reservation.guestName}</td>
+                    <td>${reservation.room}</td>
+                    <td>${reservation.checkIn}</td>
+                    <td>${reservation.checkOut}</td>
+                    <td>$${reservation.amount}</td>
+                    <td><span class="status-badge ${statusClass}">${reservation.status.charAt(0).toUpperCase() + reservation.status.slice(1)}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-sm btn-info" onclick="viewReservationDetails('${reservation.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="editItem('reservation', '${reservation.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteItem('reservation', '${reservation.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                table.appendChild(row);
+            });
+        }
+
+        // Render staff table
+        function renderStaffTable(filteredStaff = null) {
+            const staff = filteredStaff || hotelData.staff;
+            const table = document.getElementById('staffTable');
+            table.innerHTML = '';
+            
+            staff.forEach((staffMember, index) => {
+                const row = document.createElement('tr');
+                
+                // Determine status class
+                let statusClass = 'status-available';
+                if (staffMember.status === 'on-leave') statusClass = 'status-maintenance';
+                else if (staffMember.status === 'inactive') statusClass = 'status-occupied';
+                
+                // Format department for display
+                const deptDisplay = staffMember.department.split('-').map(word => 
+                    word.charAt(0).toUpperCase() + word.slice(1)
+                ).join(' ');
+                
+                row.innerHTML = `
+                    <td><img src="${staffMember.image || imageUrls.staff[index % imageUrls.staff.length]}" alt="${staffMember.name}" class="staff-img"></td>
+                    <td>${staffMember.name}</td>
+                    <td>${staffMember.position}</td>
+                    <td>${deptDisplay}</td>
+                    <td>${staffMember.contact}<br>${staffMember.phone}</td>
+                    <td><span class="status-badge ${statusClass}">${staffMember.status.charAt(0).toUpperCase() + staffMember.status.slice(1)}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-sm btn-info" onclick="viewStaffDetails('${staffMember.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="editItem('staff', '${staffMember.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteItem('staff', '${staffMember.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                table.appendChild(row);
+            });
+        }
+
+        // Render services table
+        function renderServicesTable(filteredServices = null) {
+            const services = filteredServices || hotelData.services;
+            const table = document.getElementById('servicesTable');
+            table.innerHTML = '';
+            
+            services.forEach((service, index) => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td><img src="${service.image || imageUrls.services[index % imageUrls.services.length]}" alt="${service.name}" class="service-img"></td>
+                    <td>${service.name}</td>
+                    <td>${service.department.charAt(0).toUpperCase() + service.department.slice(1)}</td>
+                    <td>${service.availability}</td>
+                    <td>${service.price}</td>
+                    <td><span class="status-badge status-available">${service.status.charAt(0).toUpperCase() + service.status.slice(1)}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-sm btn-info" onclick="viewServiceDetails('${service.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="editItem('service', '${service.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteItem('service', '${service.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                table.appendChild(row);
+            });
+        }
+
+        // Render reports table
+        function renderReportsTable(filteredReports = null) {
+            const reports = filteredReports || hotelData.reports;
+            const table = document.getElementById('reportsTable');
+            table.innerHTML = '';
+            
+            reports.forEach(report => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${report.date}</td>
+                    <td>${report.occupancy}</td>
+                    <td>${report.revenue}</td>
+                    <td>${report.newGuests}</td>
+                    <td>${report.rating}</td>
+                    <td>${report.bookings}</td>
+                `;
+                
+                table.appendChild(row);
+            });
+        }
+
+        // Edit item - universal function for all types
+        function editItem(type, id) {
+            currentEditType = type;
+            currentEditId = id;
+            
+            // Show the correct tab in edit modal
+            document.querySelectorAll('.edit-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.tab === type) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Show the correct form section
+            document.querySelectorAll('.edit-form-section').forEach(section => {
+                section.classList.remove('active');
+                if (section.id === `${type}EditForm`) {
+                    section.classList.add('active');
+                }
+            });
+            
+            // Populate form based on type
+            switch(type) {
+                case 'room':
+                    populateRoomEditForm(id);
+                    break;
+                case 'staff':
+                    populateStaffEditForm(id);
+                    break;
+                case 'customer':
+                    populateCustomerEditForm(id);
+                    break;
+                case 'service':
+                    populateServiceEditForm(id);
+                    break;
+                case 'reservation':
+                    populateReservationEditForm(id);
+                    break;
+            }
+            
+            // Show edit modal
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        // Populate room edit form
+        function populateRoomEditForm(roomId) {
+            const room = hotelData.rooms.find(r => r.id === roomId);
+            if (!room) return;
+            
+            document.getElementById('editRoomId').value = room.id;
+            document.getElementById('editRoomNumber').value = room.id;
+            document.getElementById('editRoomType').value = room.type;
+            document.getElementById('editBedType').value = room.bed;
+            document.getElementById('editMaxGuests').value = room.maxGuests;
+            document.getElementById('editRoomRate').value = room.rate;
+            document.getElementById('editRoomSize').value = room.size;
+            document.getElementById('editRoomStatus').value = room.status;
+            document.getElementById('editAmenities').value = room.amenities;
+            document.getElementById('editRoomImage').value = room.image || '';
+        }
+
+        // Populate staff edit form
+        function populateStaffEditForm(staffId) {
+            const staff = hotelData.staff.find(s => s.id === staffId);
+            if (!staff) return;
+            
+            document.getElementById('editStaffId').value = staff.id;
+            document.getElementById('editStaffName').value = staff.name;
+            document.getElementById('editStaffPosition').value = staff.position;
+            document.getElementById('editStaffDepartment').value = staff.department;
+            document.getElementById('editStaffShift').value = staff.shift.split(' ')[0].toLowerCase();
+            document.getElementById('editStaffEmail').value = staff.contact;
+            document.getElementById('editStaffPhone').value = staff.phone || '+1 (212) 555-0100';
+            document.getElementById('editStaffSalary').value = staff.salary;
+            document.getElementById('editStaffHireDate').value = staff.hireDate;
+            document.getElementById('editStaffStatus').value = staff.status;
+            document.getElementById('editStaffImage').value = staff.image || '';
+        }
+
+        // Populate customer edit form
+        function populateCustomerEditForm(customerId) {
+            const customer = hotelData.customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            document.getElementById('editCustomerId').value = customer.id;
+            document.getElementById('editCustomerName').value = customer.name;
+            document.getElementById('editCustomerEmail').value = customer.email;
+            document.getElementById('editCustomerPhone').value = customer.phone;
+            document.getElementById('editCustomerType').value = customer.type;
+            document.getElementById('editCustomerAddress').value = customer.address || '';
+            document.getElementById('editCustomerCompany').value = customer.company || '';
+            document.getElementById('editCustomerVisits').value = customer.visits;
+            document.getElementById('editCustomerTotalSpent').value = customer.totalSpent;
+            document.getElementById('editCustomerStatus').value = customer.status;
+            document.getElementById('editCustomerImage').value = customer.image || '';
+            document.getElementById('editCustomerNotes').value = customer.notes || '';
+        }
+
+        // Populate service edit form
+        function populateServiceEditForm(serviceId) {
+            const service = hotelData.services.find(s => s.id === serviceId);
+            if (!service) return;
+            
+            document.getElementById('editServiceId').value = service.id;
+            document.getElementById('editServiceName').value = service.name;
+            document.getElementById('editServiceDepartment').value = service.department;
+            document.getElementById('editServiceAvailability').value = service.availability;
+            document.getElementById('editServicePrice').value = service.price;
+            document.getElementById('editServiceStatus').value = service.status;
+            document.getElementById('editServiceDescription').value = service.description || '';
+            document.getElementById('editServiceImage').value = service.image || '';
+        }
+
+        // Populate reservation edit form
+        function populateReservationEditForm(reservationId) {
+            const reservation = hotelData.reservations.find(r => r.id === reservationId);
+            if (!reservation) return;
+            
+            document.getElementById('editReservationId').value = reservation.id;
+            document.getElementById('editReservationGuest').value = reservation.guestName;
+            document.getElementById('editReservationRoom').value = reservation.room;
+            document.getElementById('editReservationCheckIn').value = reservation.checkIn;
+            document.getElementById('editReservationCheckOut').value = reservation.checkOut;
+            document.getElementById('editReservationGuests').value = reservation.guests;
+            document.getElementById('editReservationAmount').value = reservation.amount;
+            document.getElementById('editReservationStatus').value = reservation.status;
+            document.getElementById('editReservationSpecialRequests').value = reservation.specialRequests || '';
+            document.getElementById('editReservationPaymentMethod').value = reservation.paymentMethod || 'credit-card';
+        }
+
+        // Delete item - universal function for all types
+        function deleteItem(type, id) {
+            let itemName = '';
+            let dataArray = [];
+            
+            switch(type) {
+                case 'room':
+                    dataArray = hotelData.rooms;
+                    const room = hotelData.rooms.find(r => r.id === id);
+                    itemName = `Room ${id}`;
+                    break;
+                case 'staff':
+                    dataArray = hotelData.staff;
+                    const staff = hotelData.staff.find(s => s.id === id);
+                    itemName = staff ? staff.name : 'Staff member';
+                    break;
+                case 'customer':
+                    dataArray = hotelData.customers;
+                    const customer = hotelData.customers.find(c => c.id === id);
+                    itemName = customer ? customer.name : 'Customer';
+                    break;
+                case 'service':
+                    dataArray = hotelData.services;
+                    const service = hotelData.services.find(s => s.id === id);
+                    itemName = service ? service.name : 'Service';
+                    break;
+                case 'reservation':
+                    dataArray = hotelData.reservations;
+                    const reservation = hotelData.reservations.find(r => r.id === id);
+                    itemName = reservation ? `Reservation ${id}` : 'Reservation';
+                    break;
+            }
+            
+            if (confirm(`Are you sure you want to delete ${itemName}? This action cannot be undone.`)) {
+                // Find item index
+                let itemIndex = -1;
+                
+                switch(type) {
+                    case 'room':
+                        itemIndex = hotelData.rooms.findIndex(r => r.id === id);
+                        if (itemIndex !== -1) hotelData.rooms.splice(itemIndex, 1);
+                        renderRoomsTable();
+                        renderRoomStatus();
+                        updateDashboardStats();
+                        break;
+                    case 'staff':
+                        itemIndex = hotelData.staff.findIndex(s => s.id === id);
+                        if (itemIndex !== -1) hotelData.staff.splice(itemIndex, 1);
+                        renderStaffTable();
+                        break;
+                    case 'customer':
+                        itemIndex = hotelData.customers.findIndex(c => c.id === id);
+                        if (itemIndex !== -1) hotelData.customers.splice(itemIndex, 1);
+                        renderCustomersTable();
+                        renderVIPCustomers();
+                        break;
+                    case 'service':
+                        itemIndex = hotelData.services.findIndex(s => s.id === id);
+                        if (itemIndex !== -1) hotelData.services.splice(itemIndex, 1);
+                        renderServicesTable();
+                        break;
+                    case 'reservation':
+                        itemIndex = hotelData.reservations.findIndex(r => r.id === id);
+                        if (itemIndex !== -1) hotelData.reservations.splice(itemIndex, 1);
+                        renderReservationsTable();
+                        break;
+                }
+                
+                if (itemIndex !== -1) {
+                    showToast(`${itemName} deleted successfully`, 'success');
+                }
+            }
+        }
+
+        // Show room details
+        function showRoomDetails(roomId) {
+            const room = hotelData.rooms.find(r => r.id === roomId);
+            if (!room) return;
+            
+            alert(`Room Details:\n\nRoom Number: ${room.id}\nType: ${room.type}\nBed: ${room.bed}\nRate: $${room.rate}/night\nStatus: ${room.status}\nAmenities: ${room.amenities}\nMax Guests: ${room.maxGuests}\nSize: ${room.size}`);
+        }
+
+        // View customer details
+        function viewCustomerDetails(customerId) {
+            const customer = hotelData.customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            alert(`Customer Details:\n\nName: ${customer.name}\nEmail: ${customer.email}\nPhone: ${customer.phone}\nType: ${customer.type.toUpperCase()}\nVisits: ${customer.visits}\nTotal Spent: $${customer.totalSpent}\nStatus: ${customer.status}\nCompany: ${customer.company || 'N/A'}\nAddress: ${customer.address || 'N/A'}\nNotes: ${customer.notes || 'None'}`);
+        }
+
+        // View reservation details
+        function viewReservationDetails(reservationId) {
+            const reservation = hotelData.reservations.find(r => r.id === reservationId);
+            if (!reservation) return;
+            
+            alert(`Reservation Details:\n\nID: ${reservation.id}\nGuest: ${reservation.guestName}\nRoom: ${reservation.room}\nCheck-in: ${reservation.checkIn}\nCheck-out: ${reservation.checkOut}\nGuests: ${reservation.guests}\nAmount: $${reservation.amount}\nStatus: ${reservation.status}\nPayment: ${reservation.paymentMethod || 'Not specified'}\nSpecial Requests: ${reservation.specialRequests || 'None'}`);
+        }
+
+        // View staff details
+        function viewStaffDetails(staffId) {
+            const staff = hotelData.staff.find(s => s.id === staffId);
+            if (!staff) return;
+            
+            alert(`Staff Details:\n\nID: ${staff.id}\nName: ${staff.name}\nPosition: ${staff.position}\nDepartment: ${staff.department}\nShift: ${staff.shift}\nEmail: ${staff.contact}\nPhone: ${staff.phone || 'N/A'}\nSalary: $${staff.salary}/month\nHire Date: ${staff.hireDate}\nStatus: ${staff.status}`);
+        }
+
+        // View service details
+        function viewServiceDetails(serviceId) {
+            const service = hotelData.services.find(s => s.id === serviceId);
+            if (!service) return;
+            
+            alert(`Service Details:\n\nID: ${service.id}\nName: ${service.name}\nDepartment: ${service.department}\nAvailability: ${service.availability}\nPrice: ${service.price}\nStatus: ${service.status}\nDescription: ${service.description || 'No description available'}`);
+        }
+
+        // Update dashboard data
+        function updateDashboardData() {
+            const occupancyElement = document.getElementById('occupancyRate');
+            const revenueElement = document.getElementById('todayRevenue');
+            
+            // Randomly update values to simulate real-time changes
+            const currentOccupancy = parseInt(occupancyElement.textContent);
+            const newOccupancy = Math.min(95, Math.max(75, currentOccupancy + Math.floor(Math.random() * 3) - 1));
+            occupancyElement.textContent = `${newOccupancy}%`;
+            
+            const currentRevenue = parseInt(revenueElement.textContent.replace('$', '').replace(',', ''));
+            const revenueChange = Math.floor(Math.random() * 200) - 100;
+            const newRevenue = Math.max(10000, currentRevenue + revenueChange);
+            revenueElement.textContent = `$${newRevenue.toLocaleString()}`;
+            
+            // Update description
+            const descElement = document.querySelector('.dashboard-cards .card:nth-child(3) .card-desc');
+            const change = revenueChange >= 0 ? `+$${revenueChange}` : `-$${Math.abs(revenueChange)}`;
+            descElement.textContent = `${change} from last update`;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Front page enter button
+            document.getElementById('enterSystemBtn').addEventListener('click', function() {
+                document.getElementById('frontPage').classList.add('hidden');
+                document.getElementById('managementSystem').classList.add('active');
+            });
+            
+            // Navigation links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Get section to show
+                    const sectionId = this.dataset.section;
+                    
+                    // Update active nav link
+                    document.querySelectorAll('.nav-link').forEach(navLink => {
+                        navLink.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Show selected section
+                    document.querySelectorAll('.content-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+            
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                if(confirm('Are you sure you want to logout?')) {
+                    document.getElementById('managementSystem').classList.remove('active');
+                    document.getElementById('frontPage').classList.remove('hidden');
+                    showToast('You have been logged out successfully.', 'warning');
+                }
+            });
+            
+            // Booking form submission
+            document.getElementById('bookingForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const guestName = document.getElementById('guestName').value;
+                const roomType = document.getElementById('roomType').value;
+                const checkIn = document.getElementById('checkin').value;
+                const checkOut = document.getElementById('checkout').value;
+                
+                // Generate a new reservation ID
+                const newReservationId = `RES-${String(hotelData.reservations.length + 1).padStart(3, '0')}`;
+                
+                // Calculate amount based on room type and dates
+                const roomTypeMap = {
+                    'standard': 120,
+                    'deluxe': 180,
+                    'suite': 280,
+                    'presidential': 450
+                };
+                
+                const checkInDate = new Date(checkIn);
+                const checkOutDate = new Date(checkOut);
+                const nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
+                const roomTypeKey = roomType.split(' ')[0].toLowerCase();
+                const amount = roomTypeMap[roomTypeKey] * nights;
+                
+                // Find an available room of the selected type
+                const availableRoom = hotelData.rooms.find(room => 
+                    room.type === roomTypeKey && 
+                    room.status === 'available'
+                );
+                
+                const roomNumber = availableRoom ? availableRoom.id : 'TBD';
+                
+                // Add new reservation
+                hotelData.reservations.unshift({
+                    id: newReservationId,
+                    guestName: guestName,
+                    room: roomNumber.toString(),
+                    checkIn: checkIn,
+                    checkOut: checkOut,
+                    guests: parseInt(document.getElementById('guests').value),
+                    amount: amount,
+                    status: 'confirmed',
+                    paymentMethod: 'credit-card',
+                    specialRequests: document.getElementById('specialRequests').value
+                });
+                
+                // If a room was assigned, update its status
+                if (availableRoom) {
+                    availableRoom.status = 'reserved';
+                    renderRoomsTable();
+                    renderRoomStatus();
+                    updateDashboardStats();
+                }
+                
+                // Update reservations table
+                renderReservationsTable();
+                
+                // Show success message
+                showToast(`Booking confirmed for ${guestName}! Reservation ID: ${newReservationId}`, 'success');
+                
+                // Reset form with new default dates
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const dayAfterTomorrow = new Date(tomorrow);
+                dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 1);
+                
+                document.getElementById('checkin').value = tomorrow.toISOString().split('T')[0];
+                document.getElementById('checkout').value = dayAfterTomorrow.toISOString().split('T')[0];
+                document.getElementById('guestName').value = "";
+                document.getElementById('guestEmail').value = "";
+                document.getElementById('roomType').value = "";
+                document.getElementById('guests').value = "2";
+                document.getElementById('specialRequests').value = "";
+            });
+            
+            // Close modal buttons
+            document.querySelectorAll('.close-modal').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.classList.remove('active');
+                    });
+                });
+            });
+            
+            // Close modal when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                    }
+                });
+            });
+            
+            // Edit tab switching
+            document.querySelectorAll('.edit-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabType = this.dataset.tab;
+                    
+                    // Update active tab
+                    document.querySelectorAll('.edit-tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Show correct form section
+                    document.querySelectorAll('.edit-form-section').forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === `${tabType}EditForm`) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Edit form submissions
+            document.getElementById('editRoomForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveEdit('room');
+            });
+            
+            document.getElementById('editStaffForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveEdit('staff');
+            });
+            
+            document.getElementById('editCustomerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveEdit('customer');
+            });
+            
+            document.getElementById('editServiceForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveEdit('service');
+            });
+            
+            document.getElementById('editReservationForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveEdit('reservation');
+            });
+            
+            // Cancel edit buttons
+            document.getElementById('cancelEditBtn').addEventListener('click', function() {
+                document.getElementById('editModal').classList.remove('active');
+            });
+            
+            document.getElementById('cancelStaffEditBtn').addEventListener('click', function() {
+                document.getElementById('editModal').classList.remove('active');
+            });
+            
+            document.getElementById('cancelCustomerEditBtn').addEventListener('click', function() {
+                document.getElementById('editModal').classList.remove('active');
+            });
+            
+            document.getElementById('cancelServiceEditBtn').addEventListener('click', function() {
+                document.getElementById('editModal').classList.remove('active');
+            });
+            
+            document.getElementById('cancelReservationEditBtn').addEventListener('click', function() {
+                document.getElementById('editModal').classList.remove('active');
+            });
+            
+            // Add buttons
+            document.getElementById('addRoomBtn').addEventListener('click', function() {
+                // Generate new room ID
+                const newRoomId = Math.max(...hotelData.rooms.map(r => r.id)) + 1;
+                
+                // Create new room
+                const newRoom = {
+                    id: newRoomId,
+                    type: "standard",
+                    bed: "Queen",
+                    amenities: "WiFi, TV, AC",
+                    rate: 120,
+                    status: "available",
+                    size: "250 sq ft",
+                    maxGuests: 2,
+                    image: imageUrls.rooms.standard[0]
+                };
+                
+                // Add to data
+                hotelData.rooms.push(newRoom);
+                
+                // Update UI
+                renderRoomsTable();
+                renderRoomStatus();
+                updateDashboardStats();
+                
+                // Show success message
+                showToast(`New room ${newRoomId} added successfully`, 'success');
+            });
+            
+            document.getElementById('addCustomerBtn').addEventListener('click', function() {
+                // Generate new customer ID
+                const newCustomerId = `CUST-${String(hotelData.customers.length + 1).padStart(3, '0')}`;
+                
+                // Create new customer
+                const newCustomer = {
+                    id: newCustomerId,
+                    name: "New Customer",
+                    email: "new.customer@email.com",
+                    phone: "+1 (212) 555-0000",
+                    type: "regular",
+                    visits: 1,
+                    totalSpent: 0,
+                    status: "active",
+                    image: imageUrls.customers[hotelData.customers.length % imageUrls.customers.length],
+                    address: "",
+                    company: "",
+                    notes: ""
+                };
+                
+                // Add to data
+                hotelData.customers.push(newCustomer);
+                
+                // Update UI
+                renderCustomersTable();
+                renderVIPCustomers();
+                
+                // Show success message
+                showToast(`New customer added successfully`, 'success');
+            });
+            
+            document.getElementById('addStaffBtn').addEventListener('click', function() {
+                // Generate new staff ID
+                const newStaffId = `EMP-${String(hotelData.staff.length + 1).padStart(3, '0')}`;
+                
+                // Create new staff
+                const newStaff = {
+                    id: newStaffId,
+                    name: "New Staff Member",
+                    position: "Staff",
+                    department: "front-desk",
+                    contact: "new.staff@hotel.com",
+                    shift: "Day (9 AM - 5 PM)",
+                    status: "active",
+                    salary: 3000,
+                    hireDate: new Date().toISOString().split('T')[0],
+                    image: imageUrls.staff[hotelData.staff.length % imageUrls.staff.length],
+                    phone: "+1 (212) 555-0100"
+                };
+                
+                // Add to data
+                hotelData.staff.push(newStaff);
+                
+                // Update UI
+                renderStaffTable();
+                
+                // Show success message
+                showToast(`New staff member added successfully`, 'success');
+            });
+            
+            document.getElementById('addServiceBtn').addEventListener('click', function() {
+                // Generate new service ID
+                const newServiceId = `SVC-${String(hotelData.services.length + 1).padStart(3, '0')}`;
+                
+                // Create new service
+                const newService = {
+                    id: newServiceId,
+                    name: "New Service",
+                    department: "general",
+                    availability: "9 AM - 5 PM",
+                    price: "$50",
+                    status: "active",
+                    image: imageUrls.services[hotelData.services.length % imageUrls.services.length],
+                    description: ""
+                };
+                
+                // Add to data
+                hotelData.services.push(newService);
+                
+                // Update UI
+                renderServicesTable();
+                
+                // Show success message
+                showToast(`New service added successfully`, 'success');
+            });
+            
+            document.getElementById('newReservationBtn').addEventListener('click', function() {
+                // Switch to dashboard and focus on booking form
+                document.querySelectorAll('.nav-link').forEach(navLink => {
+                    navLink.classList.remove('active');
+                });
+                document.querySelector('[data-section="dashboard"]').classList.add('active');
+                
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById('dashboard').classList.add('active');
+                
+                // Scroll to booking form
+                document.getElementById('bookingForm').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Export report button
+            document.getElementById('exportReportBtn').addEventListener('click', function() {
+                showToast('Report exported successfully as PDF.', 'success');
+            });
+            
+            // Search and filter listeners
+            // Room search and filter
+            document.getElementById('roomSearch').addEventListener('input', function() {
+                filterRooms();
+            });
+            
+            document.getElementById('roomTypeFilter').addEventListener('change', function() {
+                filterRooms();
+            });
+            
+            document.getElementById('roomStatusFilter').addEventListener('change', function() {
+                filterRooms();
+            });
+            
+            // Customer search and filter
+            document.getElementById('customerSearch').addEventListener('input', function() {
+                filterCustomers();
+            });
+            
+            document.getElementById('customerTypeFilter').addEventListener('change', function() {
+                filterCustomers();
+            });
+            
+            document.getElementById('customerStatusFilter').addEventListener('change', function() {
+                filterCustomers();
+            });
+            
+            // Staff search and filter
+            document.getElementById('staffSearch').addEventListener('input', function() {
+                filterStaff();
+            });
+            
+            document.getElementById('staffDeptFilter').addEventListener('change', function() {
+                filterStaff();
+            });
+            
+            document.getElementById('staffStatusFilter').addEventListener('change', function() {
+                filterStaff();
+            });
+            
+            // Reservation search and filter
+            document.getElementById('reservationSearch').addEventListener('input', function() {
+                filterReservations();
+            });
+            
+            document.getElementById('reservationStatusFilter').addEventListener('change', function() {
+                filterReservations();
+            });
+            
+            document.getElementById('reservationDateFilter').addEventListener('change', function() {
+                filterReservations();
+            });
+            
+            // Report period change
+            document.getElementById('reportPeriod').addEventListener('change', function() {
+                const customRange = document.getElementById('customDateRange');
+                if (this.value === 'custom') {
+                    customRange.style.display = 'block';
+                } else {
+                    customRange.style.display = 'none';
+                }
+            });
+        }
+
+        // Save edit - universal function for all types
+        function saveEdit(type) {
+            switch(type) {
+                case 'room':
+                    saveRoomEdit();
+                    break;
+                case 'staff':
+                    saveStaffEdit();
+                    break;
+                case 'customer':
+                    saveCustomerEdit();
+                    break;
+                case 'service':
+                    saveServiceEdit();
+                    break;
+                case 'reservation':
+                    saveReservationEdit();
+                    break;
+            }
+            
+            // Close edit modal
+            document.getElementById('editModal').classList.remove('active');
+        }
+
+        // Save room edit
+        function saveRoomEdit() {
+            const roomId = parseInt(document.getElementById('editRoomId').value);
+            const roomNumber = parseInt(document.getElementById('editRoomNumber').value);
+            const roomType = document.getElementById('editRoomType').value;
+            const bedType = document.getElementById('editBedType').value;
+            const maxGuests = parseInt(document.getElementById('editMaxGuests').value);
+            const roomRate = parseInt(document.getElementById('editRoomRate').value);
+            const roomSize = document.getElementById('editRoomSize').value;
+            const roomStatus = document.getElementById('editRoomStatus').value;
+            const amenities = document.getElementById('editAmenities').value;
+            const roomImage = document.getElementById('editRoomImage').value;
+            
+            // Find room index
+            const roomIndex = hotelData.rooms.findIndex(r => r.id === roomId);
+            
+            if (roomIndex !== -1) {
+                // Update room
+                hotelData.rooms[roomIndex] = {
+                    ...hotelData.rooms[roomIndex],
+                    id: roomNumber,
+                    type: roomType,
+                    bed: bedType,
+                    maxGuests: maxGuests,
+                    rate: roomRate,
+                    size: roomSize,
+                    status: roomStatus,
+                    amenities: amenities,
+                    image: roomImage || hotelData.rooms[roomIndex].image
+                };
+                
+                // Update UI
+                renderRoomsTable();
+                renderRoomStatus();
+                updateDashboardStats();
+                
+                // Show success message
+                showToast(`Room ${roomNumber} updated successfully`, 'success');
+            }
+        }
+
+        // Save staff edit
+        function saveStaffEdit() {
+            const staffId = document.getElementById('editStaffId').value;
+            const staffName = document.getElementById('editStaffName').value;
+            const staffPosition = document.getElementById('editStaffPosition').value;
+            const staffDepartment = document.getElementById('editStaffDepartment').value;
+            const staffShiftValue = document.getElementById('editStaffShift').value;
+            const staffEmail = document.getElementById('editStaffEmail').value;
+            const staffPhone = document.getElementById('editStaffPhone').value;
+            const staffSalary = parseInt(document.getElementById('editStaffSalary').value);
+            const staffHireDate = document.getElementById('editStaffHireDate').value;
+            const staffStatus = document.getElementById('editStaffStatus').value;
+            const staffImage = document.getElementById('editStaffImage').value;
+            
+            // Format shift for display
+            let shiftDisplay = '';
+            switch(staffShiftValue) {
+                case 'morning':
+                    shiftDisplay = 'Morning (7 AM - 3 PM)';
+                    break;
+                case 'day':
+                    shiftDisplay = 'Day (9 AM - 5 PM)';
+                    break;
+                case 'evening':
+                    shiftDisplay = 'Evening (3 PM - 11 PM)';
+                    break;
+                case 'night':
+                    shiftDisplay = 'Night (11 PM - 7 AM)';
+                    break;
+                case 'flexible':
+                    shiftDisplay = 'Flexible';
+                    break;
+                default:
+                    shiftDisplay = 'Day (9 AM - 5 PM)';
+            }
+            
+            // Find staff index
+            const staffIndex = hotelData.staff.findIndex(s => s.id === staffId);
+            
+            if (staffIndex !== -1) {
+                // Update staff
+                hotelData.staff[staffIndex] = {
+                    ...hotelData.staff[staffIndex],
+                    name: staffName,
+                    position: staffPosition,
+                    department: staffDepartment,
+                    shift: shiftDisplay,
+                    contact: staffEmail,
+                    phone: staffPhone,
+                    salary: staffSalary,
+                    hireDate: staffHireDate,
+                    status: staffStatus,
+                    image: staffImage || hotelData.staff[staffIndex].image
+                };
+                
+                // Update UI
+                renderStaffTable();
+                
+                // Show success message
+                showToast(`Staff member ${staffName} updated successfully`, 'success');
+            }
+        }
+
+        // Save customer edit
+        function saveCustomerEdit() {
+            const customerId = document.getElementById('editCustomerId').value;
+            const customerName = document.getElementById('editCustomerName').value;
+            const customerEmail = document.getElementById('editCustomerEmail').value;
+            const customerPhone = document.getElementById('editCustomerPhone').value;
+            const customerType = document.getElementById('editCustomerType').value;
+            const customerAddress = document.getElementById('editCustomerAddress').value;
+            const customerCompany = document.getElementById('editCustomerCompany').value;
+            const customerVisits = parseInt(document.getElementById('editCustomerVisits').value);
+            const customerTotalSpent = parseInt(document.getElementById('editCustomerTotalSpent').value);
+            const customerStatus = document.getElementById('editCustomerStatus').value;
+            const customerImage = document.getElementById('editCustomerImage').value;
+            const customerNotes = document.getElementById('editCustomerNotes').value;
+            
+            // Find customer index
+            const customerIndex = hotelData.customers.findIndex(c => c.id === customerId);
+            
+            if (customerIndex !== -1) {
+                // Update customer
+                hotelData.customers[customerIndex] = {
+                    ...hotelData.customers[customerIndex],
+                    name: customerName,
+                    email: customerEmail,
+                    phone: customerPhone,
+                    type: customerType,
+                    address: customerAddress,
+                    company: customerCompany,
+                    visits: customerVisits,
+                    totalSpent: customerTotalSpent,
+                    status: customerStatus,
+                    image: customerImage || hotelData.customers[customerIndex].image,
+                    notes: customerNotes
+                };
+                
+                // Update UI
+                renderCustomersTable();
+                renderVIPCustomers();
+                
+                // Show success message
+                showToast(`Customer ${customerName} updated successfully`, 'success');
+            }
+        }
+
+        // Save service edit
+        function saveServiceEdit() {
+            const serviceId = document.getElementById('editServiceId').value;
+            const serviceName = document.getElementById('editServiceName').value;
+            const serviceDepartment = document.getElementById('editServiceDepartment').value;
+            const serviceAvailability = document.getElementById('editServiceAvailability').value;
+            const servicePrice = document.getElementById('editServicePrice').value;
+            const serviceStatus = document.getElementById('editServiceStatus').value;
+            const serviceDescription = document.getElementById('editServiceDescription').value;
+            const serviceImage = document.getElementById('editServiceImage').value;
+            
+            // Find service index
+            const serviceIndex = hotelData.services.findIndex(s => s.id === serviceId);
+            
+            if (serviceIndex !== -1) {
+                // Update service
+                hotelData.services[serviceIndex] = {
+                    ...hotelData.services[serviceIndex],
+                    name: serviceName,
+                    department: serviceDepartment,
+                    availability: serviceAvailability,
+                    price: servicePrice,
+                    status: serviceStatus,
+                    description: serviceDescription,
+                    image: serviceImage || hotelData.services[serviceIndex].image
+                };
+                
+                // Update UI
+                renderServicesTable();
+                
+                // Show success message
+                showToast(`Service ${serviceName} updated successfully`, 'success');
+            }
+        }
+
+        // Save reservation edit
+        function saveReservationEdit() {
+            const reservationId = document.getElementById('editReservationId').value;
+            const reservationGuest = document.getElementById('editReservationGuest').value;
+            const reservationRoom = document.getElementById('editReservationRoom').value;
+            const reservationCheckIn = document.getElementById('editReservationCheckIn').value;
+            const reservationCheckOut = document.getElementById('editReservationCheckOut').value;
+            const reservationGuests = parseInt(document.getElementById('editReservationGuests').value);
+            const reservationAmount = parseInt(document.getElementById('editReservationAmount').value);
+            const reservationStatus = document.getElementById('editReservationStatus').value;
+            const reservationSpecialRequests = document.getElementById('editReservationSpecialRequests').value;
+            const reservationPaymentMethod = document.getElementById('editReservationPaymentMethod').value;
+            
+            // Find reservation index
+            const reservationIndex = hotelData.reservations.findIndex(r => r.id === reservationId);
+            
+            if (reservationIndex !== -1) {
+                // Update reservation
+                hotelData.reservations[reservationIndex] = {
+                    ...hotelData.reservations[reservationIndex],
+                    guestName: reservationGuest,
+                    room: reservationRoom,
+                    checkIn: reservationCheckIn,
+                    checkOut: reservationCheckOut,
+                    guests: reservationGuests,
+                    amount: reservationAmount,
+                    status: reservationStatus,
+                    specialRequests: reservationSpecialRequests,
+                    paymentMethod: reservationPaymentMethod
+                };
+                
+                // Update UI
+                renderReservationsTable();
+                
+                // Show success message
+                showToast(`Reservation ${reservationId} updated successfully`, 'success');
+            }
+        }
+
+        // Filter functions
+        function filterRooms() {
+            const searchTerm = document.getElementById('roomSearch').value.toLowerCase();
+            const typeFilter = document.getElementById('roomTypeFilter').value;
+            const statusFilter = document.getElementById('roomStatusFilter').value;
+            
+            const filteredRooms = hotelData.rooms.filter(room => {
+                // Search filter
+                const matchesSearch = searchTerm === '' || 
+                    room.id.toString().includes(searchTerm) ||
+                    room.type.toLowerCase().includes(searchTerm) ||
+                    room.status.toLowerCase().includes(searchTerm);
+                
+                // Type filter
+                const matchesType = typeFilter === '' || 
+                    room.type.toLowerCase() === typeFilter.toLowerCase();
+                
+                // Status filter
+                const matchesStatus = statusFilter === '' || 
+                    room.status === statusFilter;
+                
+                return matchesSearch && matchesType && matchesStatus;
+            });
+            
+            renderRoomsTable(filteredRooms);
+        }
+
+        function filterCustomers() {
+            const searchTerm = document.getElementById('customerSearch').value.toLowerCase();
+            const typeFilter = document.getElementById('customerTypeFilter').value;
+            const statusFilter = document.getElementById('customerStatusFilter').value;
+            
+            const filteredCustomers = hotelData.customers.filter(customer => {
+                // Search filter
+                const matchesSearch = searchTerm === '' || 
+                    customer.name.toLowerCase().includes(searchTerm) ||
+                    customer.email.toLowerCase().includes(searchTerm) ||
+                    customer.phone.toLowerCase().includes(searchTerm) ||
+                    customer.id.toLowerCase().includes(searchTerm);
+                
+                // Type filter
+                const matchesType = typeFilter === '' || 
+                    customer.type === typeFilter;
+                
+                // Status filter
+                const matchesStatus = statusFilter === '' || 
+                    customer.status === statusFilter;
+                
+                return matchesSearch && matchesType && matchesStatus;
+            });
+            
+            renderCustomersTable(filteredCustomers);
+        }
+
+        function filterStaff() {
+            const searchTerm = document.getElementById('staffSearch').value.toLowerCase();
+            const deptFilter = document.getElementById('staffDeptFilter').value;
+            const statusFilter = document.getElementById('staffStatusFilter').value;
+            
+            const filteredStaff = hotelData.staff.filter(staff => {
+                // Search filter
+                const matchesSearch = searchTerm === '' || 
+                    staff.name.toLowerCase().includes(searchTerm) ||
+                    staff.position.toLowerCase().includes(searchTerm) ||
+                    staff.department.toLowerCase().includes(searchTerm);
+                
+                // Department filter
+                const matchesDept = deptFilter === '' || 
+                    staff.department === deptFilter;
+                
+                // Status filter
+                const matchesStatus = statusFilter === '' || 
+                    staff.status === statusFilter;
+                
+                return matchesSearch && matchesDept && matchesStatus;
+            });
+            
+            renderStaffTable(filteredStaff);
+        }
+
+        function filterReservations() {
+            const searchTerm = document.getElementById('reservationSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('reservationStatusFilter').value;
+            const dateFilter = document.getElementById('reservationDateFilter').value;
+            
+            const filteredReservations = hotelData.reservations.filter(reservation => {
+                // Search filter
+                const matchesSearch = searchTerm === '' || 
+                    reservation.id.toLowerCase().includes(searchTerm) ||
+                    reservation.guestName.toLowerCase().includes(searchTerm) ||
+                    reservation.room.toLowerCase().includes(searchTerm);
+                
+                // Status filter
+                const matchesStatus = statusFilter === '' || 
+                    reservation.status === statusFilter;
+                
+                // Date filter
+                let matchesDate = true;
+                if (dateFilter) {
+                    matchesDate = reservation.checkIn === dateFilter || 
+                                 reservation.checkOut === dateFilter;
+                }
+                
+                return matchesSearch && matchesStatus && matchesDate;
+            });
+            
+            renderReservationsTable(filteredReservations);
+        }
+
+        // Make functions available globally
+        window.editItem = editItem;
+        window.deleteItem = deleteItem;
+        window.showRoomDetails = showRoomDetails;
+        window.viewCustomerDetails = viewCustomerDetails;
+        window.viewReservationDetails = viewReservationDetails;
+        window.viewStaffDetails = viewStaffDetails;
+        window.viewServiceDetails = viewServiceDetails;
+    </script>
+</body>
+</html>
